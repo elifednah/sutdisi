@@ -24,7 +24,11 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line);margin-
   var code = location.hash.slice(1);
   if (!/^SD-[A-Za-z0-9_-]{64}$/.test(code)) { document.getElementById('bad').hidden = false; return; }
   document.getElementById('ok').hidden = false;
-  var url = 'sutdisi://katil?kod=' + code;
+  // Android: bağlantı yalnızca bizim uygulamaya (paket adıyla) gider; aynı adresi tanımlayan başka bir uygulama kodu alamaz.
+  // Uygulama yüklü değilse Android Google Play'i açar.
+  var url = /Android/i.test(navigator.userAgent)
+    ? 'intent://katil?kod=' + code + '#Intent;scheme=sutdisi;package=com.sutdisi.app;end'
+    : 'sutdisi://katil?kod=' + code;
   document.getElementById('open').href = url;
   document.getElementById('copy').onclick = function(){
     navigator.clipboard.writeText(code).then(function(){ document.getElementById('copied').hidden = false; });
